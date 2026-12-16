@@ -3,10 +3,9 @@ spring:
     name: shortener-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/shortener # Адрес базы данных
-    username: postgres # Пользователь PostgreSQL
-    password: ${DB_PASSWORD} # Пароль из переменной окружения
-
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/shortener}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate # Hibernate проверяет таблицы, но не изменяет их
