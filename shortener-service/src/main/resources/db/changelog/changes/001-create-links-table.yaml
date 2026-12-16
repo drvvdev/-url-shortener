@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: "001" # Уникальный идентификатор миграции
+      author: drvvdev # Автор миграции
+      changes:
+        - createTable:
+            tableName: links # Создаём таблицу ссылок
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true # Автоматическая генерация ID
+                  constraints:
+                    primaryKey: true # Первичный ключ
+                    nullable: false
+
+              - column:
+                  name: short_code
+                  type: VARCHAR(8) # Строка до 8 символов
+                  constraints:
+                    nullable: false
+                    unique: true # Запрещаем одинаковые короткие коды
+
+              - column:
+                  name: original_url
+                  type: TEXT # Исходная длинная ссылка
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: clicks
+                  type: INTEGER # Количество переходов
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP # Дата и время создания
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP # Срок действия ссылки
+                  constraints:
+                    nullable: true # Ссылка может быть бессрочной

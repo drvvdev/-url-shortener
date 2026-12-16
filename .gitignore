@@ -1,0 +1,18 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Frontend
+node_modules/
+dist/
+
+# Секретные данные
+.env
+.env.*
+!.env.example
+
+# Логи
+*.log

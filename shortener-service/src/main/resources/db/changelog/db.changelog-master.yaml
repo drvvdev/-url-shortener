@@ -1,0 +1,3 @@
+databaseChangeLog: # Список миграций базы данных
+  - include: # Подключает отдельный файл миграции
+      file: db/changelog/changes/001-create-links-table.yaml

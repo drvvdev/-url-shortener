@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>URL Shortener</title>
+
+    <style>
+        body {
+            background: #101014;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #1c1c24;
+            padding: 40px;
+            border-radius: 20px;
+            width: 450px;
+            max-width: 85%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: none;
+            box-sizing: border-box;
+        }
+
+        input {
+            background: #30303b;
+            color: white;
+        }
+
+        button {
+            background: #7357ff;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #6045dd;
+        }
+
+        a {
+            color: #a99aff;
+            overflow-wrap: anywhere;
+        }
+
+        #error {
+            color: #ff7777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>URL Shortener</h1>
+    <p>Преврати длинную ссылку в короткую</p>
+
+    <input id="originalUrl"
+           type="url"
+           placeholder="https://example.com">
+
+    <button onclick="createLink()">Сократить</button>
+
+    <p id="error"></p>
+
+    <div id="result" hidden>
+        <p>Твоя короткая ссылка:</p>
+
+        <a id="shortUrl" target="_blank"
+           rel="noopener noreferrer"></a>
+
+        <p>Переходов: <span id="clicks">0</span></p>
+
+        <button onclick="getStats()">Обновить статистику</button>
+    </div>
+</div>
+
+<script>
+    const API = "http://localhost:8080";
+    let shortCode;
+
+    async function createLink() {
+        const originalUrl =
+            document.getElementById("originalUrl").value;
+
+        document.getElementById("error").textContent = "";
+        document.getElementById("result").hidden = true;
+
+        try {
+            const response = await fetch(API + "/api/links", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ originalUrl })
+            });
+
+            if (!response.ok) {
+                throw new Error("Ошибка создания ссылки");
+            }
+
+            const data = await response.json();
+
+            shortCode = data.shortCode;
+
+            const link = document.getElementById("shortUrl");
+            link.href = data.shortUrl;
+            link.textContent = data.shortUrl;
+
+            document.getElementById("result").hidden = false;
+
+            await getStats();
+
+        } catch (error) {
+            document.getElementById("error").textContent =
+                error.message;
+        }
+    }
+
+    async function getStats() {
+        try {
+            const response = await fetch(
+                API + "/api/links/" + shortCode + "/stats"
+            );
+
+            if (!response.ok) {
+                throw new Error("Ошибка получения статистики");
+            }
+
+            const data = await response.json();
+
+            document.getElementById("clicks").textContent =
+                data.clicks;
+
+        } catch (error) {
+            document.getElementById("error").textContent =
+                error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

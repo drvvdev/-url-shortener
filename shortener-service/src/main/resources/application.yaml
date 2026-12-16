@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: shortener-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shortener # Адрес базы данных
+    username: postgres # Пользователь PostgreSQL
+    password: ${DB_PASSWORD} # Пароль из переменной окружения
+
+  jpa:
+    hibernate:
+      ddl-auto: validate # Hibernate проверяет таблицы, но не изменяет их
+    show-sql: true # Показывает SQL-запросы в консоли
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml # Путь к миграциям
+
+server:
+  port: 8080 # Порт нашего backend
