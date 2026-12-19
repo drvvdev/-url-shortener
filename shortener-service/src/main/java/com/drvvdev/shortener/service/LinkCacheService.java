@@ -11,7 +11,7 @@ import org.springframework.cache.annotation.Cacheable;
 @RequiredArgsConstructor
 public class LinkCacheService {
     private final LinkRepository linkRepository;
-    @Cacheable
+    @Cacheable(value = "links", key = "#shortCode")
     public LinkResponse findByShortCode(String shortCode) {
        Link link = linkRepository.findByShortCode(shortCode)
                 .orElseThrow(() -> new LinkNotFoundException(shortCode));
