@@ -16,6 +16,11 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine # Облегчённый образ Redis
+    ports:
+      - "6379:6379" # Порт для подключения к Redis
+
   shortener-service:
     build: ./shortener-service
 
@@ -26,10 +31,14 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/shortener
       DB_USERNAME: postgres
       DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis # Адрес Redis внутри Docker
+      REDIS_PORT: 6379 # Порт Redis
 
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_started
 
 volumes:
   postgres_data:

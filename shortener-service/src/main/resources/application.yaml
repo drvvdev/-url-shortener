@@ -13,6 +13,12 @@ spring:
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml # Путь к миграциям
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost} # Адрес Redis
+      port: ${REDIS_PORT:6379} # Порт Redis
 
+  cache:
+    type: redis # Используем Redis для кэширования
 server:
   port: 8080 # Порт нашего backend

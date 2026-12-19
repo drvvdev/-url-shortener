@@ -1,12 +1,16 @@
 package com.drvvdev.shortener.controller;
-import com.drvvdev.shortener.service.LinkService;
+
 import com.drvvdev.shortener.dto.CreateLinkRequest;
 import com.drvvdev.shortener.dto.LinkResponse;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
+import com.drvvdev.shortener.service.LinkService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import com.drvvdev.shortener.service.RateLimitService;
+import jakarta.servlet.http.HttpServletRequest;
+
 import java.util.Map;
 
 @RestController // Принимает HTTP-запросы и возвращает ответы клиенту
@@ -14,8 +18,15 @@ import java.util.Map;
 @RequiredArgsConstructor // Создаёт конструктор для внедрения сервиса
 public class LinkController {
     private final LinkService linkService;
+    private final RateLimitService rateLimitService;
+
     @PostMapping
-    public ResponseEntity<LinkResponse> create(@Valid @RequestBody CreateLinkRequest request) {
+    public ResponseEntity<LinkResponse> create(@Valid @RequestBody CreateLinkRequest request,
+                                               HttpServletRequest httpRequest) {
+        String ip = httpRequest.getRemoteAddr();
+        if (rateLimitService.isRateLimited(ip)) {
+           return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
         LinkResponse response = linkService.createLink(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
         // Принимаем запрос на создание короткой ссылки,

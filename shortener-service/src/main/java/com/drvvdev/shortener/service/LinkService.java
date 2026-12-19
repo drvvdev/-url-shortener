@@ -1,21 +1,24 @@
 package com.drvvdev.shortener.service;
-import com.drvvdev.shortener.entity.Link;
-import com.drvvdev.shortener.repository.LinkRepository;
+
 import com.drvvdev.shortener.dto.CreateLinkRequest;
 import com.drvvdev.shortener.dto.LinkResponse;
-import lombok.Setter;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Service;
+import com.drvvdev.shortener.entity.Link;
+import com.drvvdev.shortener.exception.LinkExpiredException;
+import com.drvvdev.shortener.exception.LinkNotFoundException;
+import com.drvvdev.shortener.repository.LinkRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Service;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
-import com.drvvdev.shortener.exception.LinkNotFoundException;
-import com.drvvdev.shortener.exception.LinkExpiredException;
+
 @Service // Регистрирует класс как компонент бизнес-логики Spring
 @RequiredArgsConstructor // Создаёт конструктор для обязательных final-полей
 public class LinkService {
     private final LinkRepository linkRepository;
-
+    private final LinkCacheService linkCacheService;
+    // Предоставляет доступ к поиску ссылок через кэш Redis
     public LinkResponse createLink(CreateLinkRequest request) {
         String shortCode = UUID.randomUUID().toString().substring(0,8);
         // Генерирует случайный UUID, преобразует его в строку
@@ -33,17 +36,13 @@ public class LinkService {
     public String redirect(String shortCode) {
         // Находит ссылку, проверяет срок действия,
 // увеличивает счётчик переходов и возвращает исходный URL
-        Link link = linkRepository.findByShortCode(shortCode)
-                .orElseThrow(() -> new LinkNotFoundException(shortCode));
+        LinkResponse link = linkCacheService.findByShortCode(shortCode);
         if (link.getExpiresAt() != null &&
             link.getExpiresAt().isBefore(LocalDateTime.now())) {
             // Проверяем, установлен ли срок действия и истёк ли он
             throw new LinkExpiredException(shortCode); 
         }
-        link.setClicks(link.getClicks() + 1);
-        // Увеличиваем текущее количество переходов на единицу
-        linkRepository.save(link);
-        // Сохраняем обновлённый счётчик переходов в PostgreSQL
+        linkRepository.incrementClicks(shortCode);
         return link.getOriginalUrl();
     }
     public LinkResponse getLink (String shortCode) {
@@ -54,6 +53,7 @@ public class LinkService {
                 link.getClicks(),link.getCreatedAt(),link.getExpiresAt());
         // Создаём DTO из данных ссылки и возвращаем его клиенту
     }
+    @CacheEvict(value = "links", key = "#shortCode")
     public void deleteLink(String shortCode) {
         Link link = linkRepository.findByShortCode(shortCode)
                 .orElseThrow(() -> new LinkNotFoundException(shortCode));
