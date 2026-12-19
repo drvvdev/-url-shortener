@@ -5,6 +5,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import java.time.Duration;
 import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.dao.QueryTimeoutException;
 
 @Service
 @RequiredArgsConstructor
@@ -19,7 +20,7 @@ public class RateLimitService {
             }
             return count > 10;
 
-        } catch (RedisConnectionFailureException e) {
+        } catch (RedisConnectionFailureException | QueryTimeoutException e) {
             return false;
         }
 

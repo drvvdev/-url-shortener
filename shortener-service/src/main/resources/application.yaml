@@ -6,6 +6,7 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/shortener}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD}
+
   jpa:
     hibernate:
       ddl-auto: validate # Hibernate проверяет таблицы, но не изменяет их
@@ -13,12 +14,16 @@ spring:
 
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml # Путь к миграциям
+
   data:
     redis:
       host: ${REDIS_HOST:localhost} # Адрес Redis
       port: ${REDIS_PORT:6379} # Порт Redis
+      connect-timeout: 2s # Время ожидания подключения к Redis
+      timeout: 2s # Время ожидания ответа Redis
 
   cache:
     type: redis # Используем Redis для кэширования
+
 server:
   port: 8080 # Порт нашего backend
